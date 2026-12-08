@@ -1,18 +1,18 @@
-# AIPA — AI Project Assistant
+# AIPA milestone overview
 
 **Runtime and CMake version:** 0.3.0
 
 **Platforms:** Linux and Windows via WSL 2
 
-**中文 / English:** The detailed user manual is bilingual: [`docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md`](docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md). / 详细中英文双语使用手册：[`docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md`](docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md)。
+**中文 / English:** The detailed user manual is bilingual: [`docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md`](../LOCAL_OPERATIONS_GUIDE_ZH_EN.md). / 详细中英文双语使用手册：[`docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md`](../LOCAL_OPERATIONS_GUIDE_ZH_EN.md)。
 
 AIPA is a local-first C++20 executor for collecting project context, reading indexed files,
 and previewing patches for human review. The `executor` commands provide a versioned JSON
 subprocess interface for future local model adapters. The terminal chat and file exchange
 workflows are also available.
 
-See the [executor and installation guide](docs/EXECUTOR_GUIDE.md) for JSON contracts and
-Windows setup, and [release notes](RELEASE.md) for packaging and verification.
+See the [executor and installation guide](../EXECUTOR_GUIDE.md) for JSON contracts and
+Windows setup, and [release notes](../../RELEASE.md) for packaging and verification.
 
 ## M4.7 — local filesystem operations and AI collaboration
 
@@ -22,7 +22,7 @@ Windows setup, and [release notes](RELEASE.md) for packaging and verification.
 - One reviewed patch can create a nested directory tree and files within it.
 - Full-file writes require the current SHA-256, preserve backups, and use the transactional writer.
 - Transaction journal AIPA-TXN-2 records directory and file entries; AIPA-TXN-1 file-only journals remain recoverable.
-- The full operating guide is bilingual (Chinese and English): [`docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md`](docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md).
+- The full operating guide is bilingual (Chinese and English): [`docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md`](../LOCAL_OPERATIONS_GUIDE_ZH_EN.md).
 - All writes still require a local human confirmation. No model API, browser automation, arbitrary shell execution, delete, rename, copy, or project-external write is introduced.
 
 ### Quick filesystem examples
@@ -122,7 +122,7 @@ The M3.1 `fix1` foundation also repairs projects that have a valid `aipa.toml` b
 - M4.6.1 adds `/plan review`, `/plan diff`, `/plan reuse`, `/plan supersede`, `/plan commit`, and `/plan history`. Reuse/supersede choices are explicit; completed tasks remain immutable; old v1 task-plan files are read and upgraded to schema v2 on mutation.
 - Development verification: Release, Debug, ASan and UBSan each passed 8/8 CTest (32/32 total) on Linux x86_64 / GCC 14.2.0. Clean-archive acceptance is recorded in `RELEASE.md` and `docs/M4.6.1_IMPLEMENTATION.md`.
 
-See [`docs/M4.6.1_DESIGN.md`](docs/M4.6.1_DESIGN.md), [`docs/M4.6.1_IMPLEMENTATION.md`](docs/M4.6.1_IMPLEMENTATION.md), [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md), and [`docs/PROJECT_STATUS_AND_ROADMAP.md`](docs/PROJECT_STATUS_AND_ROADMAP.md) for the architecture, workflow, test report, limitations and roadmap.
+See [`docs/M4.6.1_DESIGN.md`](M4.6.1_DESIGN.md), [`docs/M4.6.1_IMPLEMENTATION.md`](M4.6.1_IMPLEMENTATION.md), [`docs/USER_GUIDE.md`](../USER_GUIDE.md), and [`docs/PROJECT_STATUS_AND_ROADMAP.md`](PROJECT_STATUS_AND_ROADMAP.md) for the architecture, workflow, test report, limitations and roadmap.
 
 ## Requirements
 
@@ -175,7 +175,7 @@ For interactive zsh sessions, comments in pasted command blocks may be interpret
 
 ## Quick start
 
-For the full first-project and daily conversation flow, see [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md).
+For the full first-project and daily conversation flow, see [`docs/USER_GUIDE.md`](../USER_GUIDE.md).
 
 For a new project, enter its directory and initialize everything while opening the chat in one command:
 
@@ -531,7 +531,7 @@ Ask the web AI to decompose a larger request into an `aipa-plan` block. `/back` 
 /next
 ```
 
-The plan is metadata only. It does not execute commands. Dependencies must be completed before a task can start or be marked done. For a re-plan, receive the proposal with `/back --validate-only`, then use `/plan review`, `/plan diff`, explicit `/plan reuse` and `/plan supersede` selections, and `/plan commit`. Completed tasks stay immutable; superseded tasks remain in the plan history. See [`docs/M4.6.1_DESIGN.md`](docs/M4.6.1_DESIGN.md) and [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md).
+The plan is metadata only. It does not execute commands. Dependencies must be completed before a task can start or be marked done. For a re-plan, receive the proposal with `/back --validate-only`, then use `/plan review`, `/plan diff`, explicit `/plan reuse` and `/plan supersede` selections, and `/plan commit`. Completed tasks stay immutable; superseded tasks remain in the plan history. See [`docs/M4.6.1_DESIGN.md`](M4.6.1_DESIGN.md) and [`docs/USER_GUIDE.md`](../USER_GUIDE.md).
 
 A plan received with `/back --validate-only` remains in pending. Import it later with:
 
@@ -579,7 +579,7 @@ max_incoming_bytes = 1048576
 - Response files are created exclusively with owner-only permissions and atomically published as a directory.
 - M3 read operations never modify project source files. M4 source writes are available only through a separately validated patch and explicit local confirmation.
 
-See [`docs/M4.4_DESIGN.md`](docs/M4.4_DESIGN.md), [`docs/M4.4_IMPLEMENTATION.md`](docs/M4.4_IMPLEMENTATION.md), [`docs/M4_DESIGN.md`](docs/M4_DESIGN.md), [`docs/M4_IMPLEMENTATION.md`](docs/M4_IMPLEMENTATION.md), [`docs/M3.1_DESIGN.md`](docs/M3.1_DESIGN.md), [`docs/M3.1_IMPLEMENTATION.md`](docs/M3.1_IMPLEMENTATION.md), [`docs/M3_DESIGN.md`](docs/M3_DESIGN.md), [`docs/M2_DESIGN.md`](docs/M2_DESIGN.md), [`docs/M1_DESIGN.md`](docs/M1_DESIGN.md), and [`docs/M0_DESIGN.md`](docs/M0_DESIGN.md).
+See [`docs/M4.4_DESIGN.md`](M4.4_DESIGN.md), [`docs/M4.4_IMPLEMENTATION.md`](M4.4_IMPLEMENTATION.md), [`docs/M4_DESIGN.md`](M4_DESIGN.md), [`docs/M4_IMPLEMENTATION.md`](M4_IMPLEMENTATION.md), [`docs/M3.1_DESIGN.md`](M3.1_DESIGN.md), [`docs/M3.1_IMPLEMENTATION.md`](M3.1_IMPLEMENTATION.md), [`docs/M3_DESIGN.md`](M3_DESIGN.md), [`docs/M2_DESIGN.md`](M2_DESIGN.md), [`docs/M1_DESIGN.md`](M1_DESIGN.md), and [`docs/M0_DESIGN.md`](M0_DESIGN.md).
 
 ## Roadmap
 

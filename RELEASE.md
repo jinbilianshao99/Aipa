@@ -40,5 +40,5 @@ contract test against the extracted binary with
 This exercises project initialization, context, bounded reads, patch preview, and
 the separate approval step on the distro's Linux filesystem.
 
-See [the M4.7 release record](docs/M4.7_RELEASE.md) for historical compatibility
+See [the M4.7 release record](docs/history/M4.7_RELEASE.md) for historical compatibility
 and prior milestone verification.
