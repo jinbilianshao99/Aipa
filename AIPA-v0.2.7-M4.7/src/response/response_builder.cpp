@@ -1,5 +1,7 @@
 #include "aipa/response/response_builder.hpp"
 
+#include "aipa/protocol/json_value.hpp"
+
 #include <algorithm>
 #include <iomanip>
 #include <filesystem>
@@ -9,29 +11,6 @@
 
 namespace aipa {
 namespace {
-
-std::string json_escape(const std::string_view value) {
-    std::ostringstream out;
-    for (const unsigned char ch : value) {
-        switch (ch) {
-        case '"': out << "\\\""; break;
-        case '\\': out << "\\\\"; break;
-        case '\b': out << "\\b"; break;
-        case '\f': out << "\\f"; break;
-        case '\n': out << "\\n"; break;
-        case '\r': out << "\\r"; break;
-        case '\t': out << "\\t"; break;
-        default:
-            if (ch < 0x20U) {
-                constexpr char hex[] = "0123456789abcdef";
-                out << "\\u00" << hex[(ch >> 4U) & 0x0FU] << hex[ch & 0x0FU];
-            } else {
-                out << static_cast<char>(ch);
-            }
-        }
-    }
-    return out.str();
-}
 
 std::size_t longest_run(const std::string_view value, const char marker) {
     std::size_t longest = 0;
@@ -176,8 +155,8 @@ std::string build_manifest(const ReadExecutionResult& result,
     out << "{\n"
         << "  \"schema_version\": 1,\n"
         << "  \"protocol\": \"AIPA/1\",\n"
-        << "  \"request_id\": \"" << json_escape(result.request_id) << "\",\n"
-        << "  \"project_id\": \"" << json_escape(result.project_id) << "\",\n"
+        << "  \"request_id\": \"" << escape_json_string(result.request_id) << "\",\n"
+        << "  \"project_id\": \"" << escape_json_string(result.project_id) << "\",\n"
         << "  \"request_sha256\": \"" << result.request_sha256 << "\",\n"
         << "  \"status\": \"" << result.status << "\",\n"
         << "  \"statistics\": {\n"
@@ -193,9 +172,9 @@ std::string build_manifest(const ReadExecutionResult& result,
         << "  \"files\": [\n";
     for (std::size_t i = 0; i < result.files.size(); ++i) {
         const auto& file = result.files[i];
-        out << "    {\"path\": \"" << json_escape(file.path)
+        out << "    {\"path\": \"" << escape_json_string(file.path)
             << "\", \"status\": \"" << file.status
-            << "\", \"message\": \"" << json_escape(file.message)
+            << "\", \"message\": \"" << escape_json_string(file.message)
             << "\", \"sha256\": \"" << file.sha256
             << "\", \"file_line_count\": " << file.file_line_count
             << ", \"returned_ranges\": [";

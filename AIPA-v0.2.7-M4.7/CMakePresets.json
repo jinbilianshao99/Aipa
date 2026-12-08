@@ -65,6 +65,16 @@
         "AIPA_ENABLE_WARNINGS": "ON",
         "AIPA_BUILD_BENCHMARKS": "ON"
       }
+    },
+    {
+      "name": "package",
+      "displayName": "Standalone Linux and WSL release",
+      "inherits": "release",
+      "binaryDir": "${sourceDir}/build-package",
+      "cacheVariables": {
+        "AIPA_STATIC_EXECUTABLE": "ON",
+        "BUILD_SHARED_LIBS": "OFF"
+      }
     }
   ],
   "buildPresets": [
@@ -87,6 +97,10 @@
     {
       "name": "benchmark",
       "configurePreset": "benchmark"
+    },
+    {
+      "name": "package",
+      "configurePreset": "package"
     }
   ],
   "testPresets": [
@@ -114,6 +128,13 @@
     {
       "name": "ubsan",
       "configurePreset": "ubsan",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "package",
+      "configurePreset": "package",
       "output": {
         "outputOnFailure": true
       }

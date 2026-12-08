@@ -1346,6 +1346,8 @@ Result<PatchPlan> PatchService::prepare(const ProjectRoot& project, const Projec
 Result<fs::path> PatchService::save_preview(const ProjectRoot& project, const ProjectConfig& config,
                                              const PatchPlan& plan, const std::string_view original_request) {
     (void)config;
+    auto lock = acquire_patch_lock(project);
+    if (!lock) return lock.error();
     auto saved = save_patch_archive(project, plan, original_request);
     if (!saved) return saved.error();
     return project.metadata_path() / "patches" / plan.patch_id;

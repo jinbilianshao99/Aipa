@@ -7,6 +7,8 @@
 
 namespace aipa {
 
+[[nodiscard]] bool is_valid_read_request_id(std::string_view value);
+
 class ReadRequestValidator {
 public:
     [[nodiscard]] static Result<void> validate(

@@ -1,13 +1,18 @@
 # AIPA — AI Project Assistant
 
-**Runtime version:** 0.2.7-M4.7  
-**Source package:** AIPA-v0.2.7-M4.7  
-**CMake project version:** 0.2.7  
-**Stage:** Local filesystem operations and human-approved AI collaboration
+**Runtime and CMake version:** 0.3.0
+
+**Platforms:** Linux and Windows via WSL 2
 
 **中文 / English:** The detailed user manual is bilingual: [`docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md`](docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md). / 详细中英文双语使用手册：[`docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md`](docs/LOCAL_OPERATIONS_GUIDE_ZH_EN.md)。
 
-AIPA is a local-first C++20 tool for exchanging project context with web-based AI chat systems. It is model- and vendor-independent: the first milestones use Markdown and JSON files rather than model APIs or browser automation.
+AIPA is a local-first C++20 executor for collecting project context, reading indexed files,
+and previewing patches for human review. The `executor` commands provide a versioned JSON
+subprocess interface for future local model adapters. The terminal chat and file exchange
+workflows are also available.
+
+See the [executor and installation guide](docs/EXECUTOR_GUIDE.md) for JSON contracts and
+Windows setup, and [release notes](RELEASE.md) for packaging and verification.
 
 ## M4.7 — local filesystem operations and AI collaboration
 
@@ -589,7 +594,8 @@ See [`docs/M4.4_DESIGN.md`](docs/M4.4_DESIGN.md), [`docs/M4.4_IMPLEMENTATION.md`
 - **M4.5:** low-friction CLI workflow: `aipa init --chat`, bare `aipa` to resume, `/go [prompt]`, `/back`, single-patch `/approve`, and `/next`.
 - **M4.6:** AI-proposed task plans, dependency DAG, ready-task guidance, task-plan persistence and inbox routing.
 - **M4.6.1:** reviewed plan diff/re-plan, explicit task reuse and superseding unfinished tasks without deleting history; schema-v2 revision events and schema-v1 migration.
-- **M4.7 (planned):** reviewed context compaction and durable handoff summaries.
+- **M4.7:** project-scoped filesystem commands and directory-aware patch transactions.
+- **0.3.0:** model-independent JSON executor interface and Linux/WSL 2 release packaging.
 - **M4.8 (planned):** task-linked build/test evidence and structured failure feedback.
 - **M5 (planned):** Qt 6 desktop front end built on the same application services; no GUI is required for the CLI milestones.
 - **Later:** code-symbol analysis, semantic navigation, test/build orchestration, and optional local integration adapters.

@@ -30,27 +30,33 @@ Error json_error(const std::size_t offset, const std::string& message) {
                  "Invalid JSON at byte " + std::to_string(offset) + ": " + message};
 }
 
-bool valid_utf8(const std::string_view input) {
-    std::size_t i = 0;
-    while (i < input.size()) {
-        const auto lead = static_cast<unsigned char>(input[i]);
-        if (lead <= 0x7FU) { ++i; continue; }
-        std::size_t count = 0;
-        std::uint32_t codepoint = 0;
-        if (lead >= 0xC2U && lead <= 0xDFU) { count = 2U; codepoint = lead & 0x1FU; }
-        else if (lead >= 0xE0U && lead <= 0xEFU) { count = 3U; codepoint = lead & 0x0FU; }
-        else if (lead >= 0xF0U && lead <= 0xF4U) { count = 4U; codepoint = lead & 0x07U; }
-        else return false;
-        if (input.size() - i < count) return false;
-        for (std::size_t j = 1U; j < count; ++j) {
-            const auto continuation = static_cast<unsigned char>(input[i + j]);
-            if ((continuation & 0xC0U) != 0x80U) return false;
-            codepoint = (codepoint << 6U) | (continuation & 0x3FU);
-        }
-        if ((count == 3U && codepoint < 0x800U) ||
-            (count == 4U && codepoint < 0x10000U) ||
-            (codepoint >= 0xD800U && codepoint <= 0xDFFFU) || codepoint > 0x10FFFFU) return false;
-        i += count;
+// Return the byte length of the first valid UTF-8 character, or zero.
+std::size_t utf8_character_size(const std::string_view input) {
+    const auto lead = static_cast<unsigned char>(input.front());
+    if (lead <= 0x7FU) return 1U;
+    std::size_t count = 0;
+    std::uint32_t codepoint = 0;
+    if (lead >= 0xC2U && lead <= 0xDFU) { count = 2U; codepoint = lead & 0x1FU; }
+    else if (lead >= 0xE0U && lead <= 0xEFU) { count = 3U; codepoint = lead & 0x0FU; }
+    else if (lead >= 0xF0U && lead <= 0xF4U) { count = 4U; codepoint = lead & 0x07U; }
+    else return 0U;
+    if (input.size() < count) return 0U;
+    for (std::size_t i = 1U; i < count; ++i) {
+        const auto continuation = static_cast<unsigned char>(input[i]);
+        if ((continuation & 0xC0U) != 0x80U) return 0U;
+        codepoint = (codepoint << 6U) | (continuation & 0x3FU);
+    }
+    if ((count == 3U && codepoint < 0x800U) ||
+        (count == 4U && codepoint < 0x10000U) ||
+        (codepoint >= 0xD800U && codepoint <= 0xDFFFU) || codepoint > 0x10FFFFU) return 0U;
+    return count;
+}
+
+bool valid_utf8(std::string_view input) {
+    while (!input.empty()) {
+        const auto count = utf8_character_size(input);
+        if (count == 0U) return false;
+        input.remove_prefix(count);
     }
     return true;
 }
@@ -293,6 +299,42 @@ private:
 };
 
 } // namespace
+
+std::string escape_json_string(std::string_view value) {
+    std::ostringstream out;
+    while (!value.empty()) {
+        const auto ch = static_cast<unsigned char>(value.front());
+        if (ch > 0x7FU) {
+            const auto count = utf8_character_size(value);
+            if (count == 0U) {
+                out << "\\ufffd";
+                value.remove_prefix(1U);
+            } else {
+                out << value.substr(0, count);
+                value.remove_prefix(count);
+            }
+            continue;
+        }
+        value.remove_prefix(1U);
+        switch (ch) {
+        case '"': out << "\\\""; break;
+        case '\\': out << "\\\\"; break;
+        case '\b': out << "\\b"; break;
+        case '\f': out << "\\f"; break;
+        case '\n': out << "\\n"; break;
+        case '\r': out << "\\r"; break;
+        case '\t': out << "\\t"; break;
+        default:
+            if (ch < 0x20U) {
+                constexpr char hex[] = "0123456789abcdef";
+                out << "\\u00" << hex[(ch >> 4U) & 0x0FU] << hex[ch & 0x0FU];
+            } else {
+                out << static_cast<char>(ch);
+            }
+        }
+    }
+    return out.str();
+}
 
 Result<JsonValue> parse_json(const std::string_view input, const std::size_t max_depth) {
     if (max_depth == 0U) return Error{ErrorCode::InvalidArgument, "JSON maximum depth must be positive"};

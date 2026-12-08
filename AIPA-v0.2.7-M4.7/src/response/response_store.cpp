@@ -1,7 +1,9 @@
 #include "aipa/response/response_store.hpp"
 
 #include "aipa/protocol/json_value.hpp"
+#include "aipa/protocol/request_validator.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cerrno>
 #include <cstdio>
@@ -115,6 +117,9 @@ Result<void> cleanup_staging(const int responses_fd, const std::string& name, co
 
 Result<std::optional<std::filesystem::path>> ResponseStore::find_existing(
     const ProjectRoot& project, const std::string& request_id, const std::string_view request_sha256) {
+    if (!is_valid_read_request_id(request_id)) {
+        return Error{ErrorCode::InvalidRequestId, "Invalid read request ID"};
+    }
     auto responses = open_response_directory(project);
     if (!responses) return responses.error();
 
@@ -122,16 +127,23 @@ Result<std::optional<std::filesystem::path>> ResponseStore::find_existing(
         O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (existing_fd < 0) {
         if (errno == ENOENT) {
-            const std::string attempt_prefix = request_id + "-";
+            const std::string attempt_prefix = request_id + "-r";
             const std::string attempts_prefix = request_id + "@";
             std::error_code ec;
             for (std::filesystem::directory_iterator it(project.path() / ".aipa" / "responses", ec), end;
                  !ec && it != end; it.increment(ec)) {
                 const std::string name = it->path().filename().string();
+                const auto suffix = std::string_view(name).substr(std::min(name.size(), attempt_prefix.size()));
+                const bool numbered_attempt = name.starts_with(attempt_prefix) && !suffix.empty() &&
+                    std::all_of(suffix.begin(), suffix.end(), [](char ch) { return ch >= '0' && ch <= '9'; });
+                if (!numbered_attempt && !name.starts_with(attempts_prefix)) continue;
                 const auto status = it->symlink_status(ec);
+                if (ec == std::errc::no_such_file_or_directory) {
+                    ec.clear();
+                    continue;
+                }
                 if (ec) break;
-                if ((name.starts_with(attempt_prefix) || name.starts_with(attempts_prefix)) &&
-                    std::filesystem::is_directory(status) && !std::filesystem::is_symlink(status)) {
+                if (std::filesystem::is_directory(status)) {
                     return Error{ErrorCode::DuplicateRequestId,
                         "Request ID has rerun attempts; use --rerun to create a new attempt: " + request_id};
                 }
@@ -143,7 +155,7 @@ Result<std::optional<std::filesystem::path>> ResponseStore::find_existing(
         return io_error("Unable to inspect existing response directory");
     }
     ScopedFd existing(existing_fd);
-    ScopedFd manifest(::openat(existing.get(), "manifest.json", O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
+    ScopedFd manifest(::openat(existing.get(), "manifest.json", O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
     if (manifest.get() < 0) return Error{ErrorCode::DuplicateRequestId, "Request ID already exists but has no readable manifest"};
     auto content = read_fd_limited(manifest.get(), 1'048'576U);
     if (!content) return content.error();
@@ -175,6 +187,9 @@ Result<std::filesystem::path> ResponseStore::save_attempt(
     const std::string& attempt_id,
     const std::string_view original_request,
     const ResponseDocuments& documents) {
+    if (!is_valid_read_request_id(request_id)) {
+        return Error{ErrorCode::InvalidRequestId, "Invalid read request ID"};
+    }
     auto responses = open_response_directory(project);
     if (!responses) return responses.error();
 
@@ -219,9 +234,13 @@ Result<std::filesystem::path> ResponseStore::save_attempt(
         responses.value().get(), staging_name.c_str(),
         responses.value().get(), published_name.c_str(), RENAME_NOREPLACE);
     if (rename_result != 0) {
-        (void)cleanup_staging(responses.value().get(), staging_name, documents.response_parts.size());
-        return Error{ErrorCode::DuplicateRequestId,
-            "Response attempt already exists for request_id: " + request_id + " attempt: " + attempt_id};
+        const int rename_error = errno;
+        if (rename_error != EEXIST) {
+            return fail(io_error("Unable to publish response bundle: " +
+                std::error_code(rename_error, std::generic_category()).message()));
+        }
+        return fail(Error{ErrorCode::DuplicateRequestId,
+            "Response attempt already exists for request_id: " + request_id + " attempt: " + attempt_id});
     }
     if (::fsync(responses.value().get()) != 0) return io_error("Response bundle was published but directory sync failed");
     return project.path() / ".aipa" / "responses" / published_name;

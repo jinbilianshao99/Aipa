@@ -8,9 +8,7 @@
 
 namespace aipa {
 namespace fs = std::filesystem;
-namespace {
-
-bool valid_request_id(const std::string& value) {
+bool is_valid_read_request_id(const std::string_view value) {
     if (value.empty() || value.size() > 64U ||
         !((value.front() >= 'A' && value.front() <= 'Z') ||
           (value.front() >= 'a' && value.front() <= 'z') ||
@@ -20,6 +18,8 @@ bool valid_request_id(const std::string& value) {
                (ch >= '0' && ch <= '9') || ch == '-' || ch == '_' || ch == '.';
     });
 }
+
+namespace {
 
 bool valid_sha256(const std::string& value) {
     return value.size() == 64U && std::all_of(value.begin(), value.end(), [](const unsigned char ch) {
@@ -62,7 +62,7 @@ Result<void> ReadRequestValidator::validate(const ReadRequest& request,
     if (request.kind != "read") {
         return Error{ErrorCode::InvalidProtocol, "Only kind=read is supported by M3"};
     }
-    if (!valid_request_id(request.request_id)) {
+    if (!is_valid_read_request_id(request.request_id)) {
         return Error{ErrorCode::InvalidRequestId,
                      "request_id must start with a letter or digit and contain 1-64 letters, digits, '.', '_' or '-'"};
     }

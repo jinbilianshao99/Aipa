@@ -40,12 +40,15 @@ target_include_directories(aipa_core
 target_compile_features(aipa_core PUBLIC cxx_std_20)
 target_link_libraries(aipa_core PUBLIC Threads::Threads)
 
-if(AIPA_BUILD_TESTS AND (NOT CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_CXX_FLAGS MATCHES "-fsanitize"))
+if(AIPA_TEST_FAULTS)
     target_compile_definitions(aipa_core PRIVATE AIPA_BUILD_TESTING=1)
 endif()
 
-add_executable(aipa main.cpp)
+add_executable(aipa main.cpp cli/executor_command.cpp)
 target_link_libraries(aipa PRIVATE AIPA::Core)
+if(AIPA_STATIC_EXECUTABLE)
+    target_link_options(aipa PRIVATE -static)
+endif()
 
 if(AIPA_ENABLE_WARNINGS AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     foreach(target aipa_core aipa)

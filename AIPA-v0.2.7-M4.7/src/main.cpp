@@ -1,4 +1,5 @@
 #include "aipa/core/version.hpp"
+#include "aipa/cli/executor_command.hpp"
 #include "aipa/cli/exchange_terminal_io.hpp"
 #include "aipa/project/project_config.hpp"
 #include "aipa/project/project_root.hpp"
@@ -86,6 +87,9 @@ void print_usage(std::ostream& out) {
         << "  aipa patch history|show <patch-id>|recover [patch-id] [--root <path>]\n"
         << "  aipa exchange patch validate|preview|apply <pending-patch.md> [--yes] [--root <path>]\n"
         << "      # explicit patch routing; validate/preview never modify source files\n"
+        << "  aipa executor describe\n"
+        << "  aipa executor context [--preset overview|source|all-text] [--root <path>]\n"
+        << "  aipa executor search|read|preview [--root <path>]  # JSON on stdin\n"
         << "  aipa --version\n"
         << "  aipa --help\n";
 }
@@ -3136,6 +3140,7 @@ int main(int argc, char** argv) {
         print_usage(std::cout);
         return 0;
     }
+    if (command == "executor") return aipa::command_executor(argc, argv);
     if (command == "init") return command_init(argc, argv);
     if (command == "info") return command_project_action(argc, argv, false);
     if (command == "config") return command_project_action(argc, argv, true);

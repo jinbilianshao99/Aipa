@@ -1,3 +1,13 @@
+# Changelog
+
+## 0.3.0
+
+- Added bounded literal project search through `aipa executor search`.
+- Added the machine-readable `aipa executor describe|context|search|read|preview` commands, with AIPA/1 requests on stdin and a versioned JSON result on stdout.
+- Kept patch approval in the existing apply command. Serialized preview archive publication with the patch writer lock.
+- Validated read IDs at the response store and reused the published result when identical reads race.
+- Added static Linux/WSL 2 packaging with a SHA-256 checksum and separated active fault-injection tests from production builds.
+
 ## 0.2.7-M4.7
 
 - Added direct `aipa fs ls|read|mkdir|create|write` local project commands.

@@ -57,6 +57,16 @@ Result<ReadServiceReport> ReadService::execute(const ProjectRoot& project,
                                                ReadExecutionOptions options,
                                                 const std::string_view attempt_id) {
     const std::string request_digest = sha256(original_request);
+    const auto reused = [&request, &request_digest](const std::filesystem::path& directory) {
+        ReadServiceReport report;
+        report.execution.request_id = request.request_id;
+        report.execution.project_id = request.project_id;
+        report.execution.status = "ALREADY_EXECUTED";
+        report.execution.request_sha256 = request_digest;
+        report.response_directory = directory;
+        report.already_executed = true;
+        return report;
+    };
     // Idempotency is deliberately checked before index validation/reads. The
     // caller still owns any project refresh policy, while this fast path never
     // opens source files for an already-persisted request.
@@ -66,16 +76,7 @@ Result<ReadServiceReport> ReadService::execute(const ProjectRoot& project,
         ? ResponseStore::find_existing(project, request.request_id, request_digest)
         : Result<std::optional<std::filesystem::path>>{std::optional<std::filesystem::path>{}};
     if (!existing) return existing.error();
-    if (existing.value().has_value()) {
-        ReadServiceReport report;
-        report.execution.request_id = request.request_id;
-        report.execution.project_id = request.project_id;
-        report.execution.status = "ALREADY_EXECUTED";
-        report.execution.request_sha256 = request_digest;
-        report.response_directory = *existing.value();
-        report.already_executed = true;
-        return report;
-    }
+    if (existing.value().has_value()) return reused(*existing.value());
 
     auto valid = validate(request, config, index);
     if (!valid) return valid.error();
@@ -257,7 +258,14 @@ Result<ReadServiceReport> ReadService::execute(const ProjectRoot& project,
         ? ResponseStore::save(project, request.request_id, original_request, documents.value())
         : ResponseStore::save_attempt(project, request.request_id, std::string(attempt_id),
                                       original_request, documents.value());
-    if (!output_directory) return output_directory.error();
+    if (!output_directory) {
+        if (attempt_id.empty() && output_directory.error().code == ErrorCode::DuplicateRequestId) {
+            auto published = ResponseStore::find_existing(project, request.request_id, request_digest);
+            if (!published) return published.error();
+            if (published.value()) return reused(*published.value());
+        }
+        return output_directory.error();
+    }
 
     ReadServiceReport report;
     report.execution = std::move(execution);

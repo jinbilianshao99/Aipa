@@ -285,7 +285,8 @@ Result<std::string> ExchangeTerminalIO::build_upload_text(
     return combined;
 }
 
-Result<std::string> ExchangeTerminalIO::read_stdin(const std::uint64_t max_bytes) {
+Result<std::string> ExchangeTerminalIO::read_stdin(const std::uint64_t max_bytes,
+                                                   const std::string_view limit_error) {
     std::string output;
     std::array<char, 8192> buffer{};
     while (std::cin.good()) {
@@ -293,7 +294,7 @@ Result<std::string> ExchangeTerminalIO::read_stdin(const std::uint64_t max_bytes
         const auto count = static_cast<std::size_t>(std::cin.gcount());
         if (count == 0U) break;
         if (output.size() > max_bytes || count > max_bytes - output.size()) {
-            return Error{ErrorCode::RequestTooLarge, "Pasted AI response exceeds exchange.max_incoming_bytes"};
+            return Error{ErrorCode::RequestTooLarge, std::string(limit_error)};
         }
         output.append(buffer.data(), count);
     }
